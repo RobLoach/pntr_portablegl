@@ -22,6 +22,17 @@
 #define PGL_PREFIX_TYPES
 #endif
 
+// Match pntr's pixel format, before PortableGL's types are defined
+#ifdef PNTR_PIXELFORMAT_RGBA
+    // Default
+#elif defined(PNTR_PIXELFORMAT_ARGB)
+    #if defined(SDL_BYTEORDER) && SDL_BYTEORDER == SDL_BIG_ENDIAN
+        #define PGL_RGBA32
+    #else
+        #define PGL_ARGB32
+    #endif
+#endif
+
 #ifndef PNTR_PORTABLEGL_H
 #define PNTR_PORTABLEGL_H "./vendor/portablegl/portablegl.h"
 #endif
@@ -82,16 +93,6 @@ PNTR_PORTABLEGL_API bool pntr_set_glContext_image(glContext* context, pntr_image
 #ifdef PNTR_PORTABLEGL_IMPLEMENTATION
 #ifndef PNTR_PORTABLEGL_IMPLEMENTATION_ONCE
 #define PNTR_PORTABLEGL_IMPLEMENTATION_ONCE
-
-#ifdef PNTR_PIXELFORMAT_RGBA
-    // Default
-#elif defined(PNTR_PIXELFORMAT_ARGB)
-    #if defined(SDL_BYTEORDER) && SDL_BYTEORDER == SDL_BIG_ENDIAN
-        #define PGL_RGBA32
-    #else
-        #define PGL_ARGB32
-    #endif
-#endif
 
 #define PORTABLEGL_IMPLEMENTATION
 #include PNTR_PORTABLEGL_H
