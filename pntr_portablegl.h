@@ -1,6 +1,10 @@
 #ifndef PNTR_PORTABLEGL_H__
 #define PNTR_PORTABLEGL_H__
 
+#ifndef PNTR_H__
+#error "pntr_portablegl.h requires pntr.h to be included first"
+#endif
+
 #ifndef PGL_MALLOC
 #define PGL_MALLOC(sz)      PNTR_MALLOC(sz)
 #endif  // PGL_MALLOC
@@ -14,7 +18,9 @@
 #endif  // PGL_FREE
 
 // Prefix all types with 'pgl_'
+#ifndef PGL_PREFIX_TYPES
 #define PGL_PREFIX_TYPES
+#endif
 
 #ifndef PNTR_PORTABLEGL_H
 #define PNTR_PORTABLEGL_H "./vendor/portablegl/portablegl.h"
@@ -40,6 +46,16 @@ extern "C" {
  * @see init_glContext()
  */
 PNTR_PORTABLEGL_API glContext* pntr_load_glContext(pntr_image* dst);
+
+/**
+ * Free the given OpenGL context, and all of its resources.
+ *
+ * The destination image the context was created with is not unloaded.
+ *
+ * @param context The OpenGL context to unload.
+ *
+ * @see free_glContext()
+ */
 PNTR_PORTABLEGL_API void pntr_unload_glContext(glContext* context);
 
 /**
