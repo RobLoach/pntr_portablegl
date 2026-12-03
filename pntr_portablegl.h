@@ -148,7 +148,7 @@ PNTR_PORTABLEGL_API bool pntr_set_glContext_image(glContext* context, pntr_image
     set_glContext(context);
 
     // Swap the back buffer before resizing, so the depth and stencil buffers follow.
-    pglSetBackBuffer(dst->data, dst->width, dst->height);
+    pglSetBackBuffer(dst->data, dst->width, dst->height, GL_TRUE);
     if (!pglResizeFramebuffer(dst->width, dst->height)) {
         return false;
     }
