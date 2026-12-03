@@ -13,10 +13,6 @@
 #define PGL_FREE(p)         PNTR_FREE(p)
 #endif  // PGL_FREE
 
-#ifndef PGL_MEMMOVE
-#define PGL_MEMMOVE(dest, src, n) PNTR_MEMCPY((dest), (src), (n))
-#endif  // PGL_MEMMOVE
-
 // Prefix all types with 'pgl_'
 #define PGL_PREFIX_TYPES
 
