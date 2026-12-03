@@ -42,6 +42,21 @@ extern "C" {
 PNTR_PORTABLEGL_API glContext* pntr_load_glContext(pntr_image* dst);
 PNTR_PORTABLEGL_API void pntr_unload_glContext(glContext* context);
 
+/**
+ * Point the given OpenGL context at a new destination image.
+ *
+ * Call this whenever the destination image is reallocated or resized, like after pntr_app_set_size(), as the context would otherwise keep drawing to the old image's memory. The context will also be made active.
+ *
+ * @param context The OpenGL context to update.
+ * @param dst The new destination image.
+ *
+ * @return True on success, false otherwise.
+ *
+ * @see pglSetBackBuffer()
+ * @see pglResizeFramebuffer()
+ */
+PNTR_PORTABLEGL_API bool pntr_set_glContext_image(glContext* context, pntr_image* dst);
+
 #ifdef __cplusplus
 }
 #endif
@@ -69,8 +84,15 @@ PNTR_PORTABLEGL_API void pntr_unload_glContext(glContext* context);
 extern "C" {
 #endif
 
+/**
+ * PortableGL draws to a tightly packed 32-bit buffer that it does not own.
+ */
+static bool pntr_portablegl_valid_image(pntr_image* image) {
+    return image != NULL && !image->subimage && image->pitch == image->width * (int)sizeof(pntr_color);
+}
+
 PNTR_PORTABLEGL_API glContext* pntr_load_glContext(pntr_image* dst) {
-    if (dst == NULL || dst->subimage) {
+    if (!pntr_portablegl_valid_image(dst)) {
         return NULL;
     }
 
@@ -100,6 +122,24 @@ PNTR_PORTABLEGL_API void pntr_unload_glContext(glContext* context) {
 
     free_glContext(context);
     PNTR_FREE(context);
+}
+
+PNTR_PORTABLEGL_API bool pntr_set_glContext_image(glContext* context, pntr_image* dst) {
+    if (context == NULL || !pntr_portablegl_valid_image(dst)) {
+        return false;
+    }
+
+    set_glContext(context);
+
+    // Swap the back buffer before resizing, so the depth and stencil buffers follow.
+    pglSetBackBuffer(dst->data, dst->width, dst->height);
+    if (!pglResizeFramebuffer(dst->width, dst->height)) {
+        return false;
+    }
+
+    glViewport(0, 0, dst->width, dst->height);
+
+    return true;
 }
 
 #ifdef __cplusplus

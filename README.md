@@ -11,6 +11,7 @@ Use the OpenGL-ish API, [PortableGL](https://github.com/rswinkle/PortableGL), fr
 ``` c
 glContext* pntr_load_glContext(pntr_image* dst);
 void pntr_unload_glContext(glContext* context);
+bool pntr_set_glContext_image(glContext* context, pntr_image* dst);
 ```
 
 See [PortableGL](https://github.com/rswinkle/PortableGL) for how to use the `glContext`.
