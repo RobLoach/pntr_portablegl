@@ -89,7 +89,16 @@ PNTR_PORTABLEGL_API bool pntr_set_glContext_image(glContext* context, pntr_image
  *
  * @param image The image to load into the OpenGL context.
  */
-PNTR_PORTABLEGL_API GLuint pntr_portablegl_glGenTexture(pntr_image* image);
+PNTR_PORTABLEGL_API GLuint pntr_load_glTexture(pntr_image* image);
+
+/**
+ * Delete the given OpenGL texture.
+ *
+ * @param texture The texture to delete, from pntr_load_glTexture().
+ *
+ * @see glDeleteTextures()
+ */
+PNTR_PORTABLEGL_API void pntr_unload_glTexture(GLuint texture);
 
 #ifdef __cplusplus
 }
@@ -166,7 +175,7 @@ PNTR_PORTABLEGL_API bool pntr_set_glContext_image(glContext* context, pntr_image
     return true;
 }
 
-PNTR_PORTABLEGL_API GLuint pntr_portablegl_glGenTexture(pntr_image* image) {
+PNTR_PORTABLEGL_API GLuint pntr_load_glTexture(pntr_image* image) {
     // Build the data for the GL texture.
     void* data = pntr_image_to_pixelformat(image, NULL, PNTR_PIXELFORMAT_RGBA8888);
     if (data == NULL) {
@@ -193,6 +202,14 @@ PNTR_PORTABLEGL_API GLuint pntr_portablegl_glGenTexture(pntr_image* image) {
     pntr_unload_memory(data);
 
     return texture;
+}
+
+PNTR_PORTABLEGL_API void pntr_unload_glTexture(GLuint texture) {
+    if (texture == 0) {
+        return;
+    }
+
+    glDeleteTextures(1, &texture);
 }
 
 #ifdef __cplusplus
