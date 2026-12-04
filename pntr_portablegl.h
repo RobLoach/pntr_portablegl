@@ -85,9 +85,17 @@ PNTR_PORTABLEGL_API void pntr_unload_glContext(glContext* context);
 PNTR_PORTABLEGL_API bool pntr_set_glContext_image(glContext* context, pntr_image* dst);
 
 /**
- * Load the given pntr_image to an OpenGL texture.
+ * Load the given pntr_image into an OpenGL texture on the active context.
  *
- * @param image The image to load into the OpenGL context.
+ * The image's pixels are copied, so the image can be unloaded afterwards. The texture is left bound to GL_TEXTURE_2D, with GL_REPEAT wrapping, GL_LINEAR_MIPMAP_LINEAR minification and GL_LINEAR magnification; change these with glTexParameteri().
+ *
+ * As with any OpenGL texture, v = 0 is the image's first (top) row, so flip v to draw it upright.
+ *
+ * @param image The image to load into the texture.
+ *
+ * @return The texture, or 0 on failure. Unload it with pntr_unload_glTexture().
+ *
+ * @see pntr_unload_glTexture()
  */
 PNTR_PORTABLEGL_API GLuint pntr_load_glTexture(pntr_image* image);
 
@@ -176,6 +184,10 @@ PNTR_PORTABLEGL_API bool pntr_set_glContext_image(glContext* context, pntr_image
 }
 
 PNTR_PORTABLEGL_API GLuint pntr_load_glTexture(pntr_image* image) {
+    if (image == NULL) {
+        return 0;
+    }
+
     // Build the data for the GL texture.
     void* data = pntr_image_to_pixelformat(image, NULL, PNTR_PIXELFORMAT_RGBA8888);
     if (data == NULL) {

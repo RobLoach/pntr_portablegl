@@ -14,8 +14,9 @@ option(CLI "Build CLI" FALSE)
 option(WEB "Build Web" FALSE)
 
 # Sources
+set(EXAMPLE "ex2" CACHE STRING "The example to build, from the examples directory")
 set(SOURCES
-    examples/ex2.c
+    examples/${EXAMPLE}.c
 )
 
 # Libraries

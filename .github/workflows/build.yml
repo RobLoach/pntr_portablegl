@@ -6,17 +6,16 @@ on:
 
 jobs:
   build:
-    name: ${{ matrix.os }} ${{ matrix.target }}
+    name: ${{ matrix.os }} ${{ matrix.target }} ${{ matrix.example }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - { os: ubuntu-latest, target: CLI }
-          - { os: ubuntu-latest, target: RAYLIB }
-          - { os: ubuntu-latest, target: LIBRETRO }
-          - { os: macos-latest, target: CLI }
-          - { os: macos-latest, target: RAYLIB }
+        example: [ex2, ex3]
+        os: [ubuntu-latest, macos-latest]
+        target: [CLI, RAYLIB, LIBRETRO]
+        exclude:
+          - { os: macos-latest, target: LIBRETRO }
     steps:
       - uses: actions/checkout@v4
         with:
@@ -27,13 +26,18 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y libx11-dev libxrandr-dev libxinerama-dev libxcursor-dev libxi-dev libgl1-mesa-dev
 
       - name: Configure
-        run: cmake -B build -DRAYLIB=OFF -DSDL=OFF -D${{ matrix.target }}=ON
+        run: cmake -B build -DRAYLIB=OFF -DSDL=OFF -D${{ matrix.target }}=ON -DEXAMPLE=${{ matrix.example }}
 
       - name: Build
         run: cmake --build build -j4
 
   web:
+    name: web ${{ matrix.example }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        example: [ex2, ex3]
     steps:
       - uses: actions/checkout@v4
         with:
@@ -42,7 +46,7 @@ jobs:
       - uses: mymindstorm/setup-emsdk@v14
 
       - name: Configure
-        run: emcmake cmake -B build -DRAYLIB=OFF -DSDL=OFF -DWEB=ON
+        run: emcmake cmake -B build -DRAYLIB=OFF -DSDL=OFF -DWEB=ON -DEXAMPLE=${{ matrix.example }}
 
       - name: Build
         run: cmake --build build -j4

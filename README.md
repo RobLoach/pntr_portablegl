@@ -5,6 +5,7 @@ Use the OpenGL-ish API, [PortableGL](https://github.com/rswinkle/PortableGL), fr
 ## Example
 
 [![Example 2 Screenshot](examples/ex2.png)](examples/ex2.c)
+[![Example 3 Screenshot](examples/ex3.png)](examples/ex3.c)
 
 ## API
 
@@ -12,6 +13,8 @@ Use the OpenGL-ish API, [PortableGL](https://github.com/rswinkle/PortableGL), fr
 glContext* pntr_load_glContext(pntr_image* dst);
 void pntr_unload_glContext(glContext* context);
 bool pntr_set_glContext_image(glContext* context, pntr_image* dst);
+GLuint pntr_load_glTexture(pntr_image* image);
+void pntr_unload_glTexture(GLuint texture);
 ```
 
 See [PortableGL](https://github.com/rswinkle/PortableGL) for how to use the `glContext`.
